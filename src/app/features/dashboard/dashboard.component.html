@@ -1,0 +1,114 @@
+<div class="dashboard">
+  <!-- KPIs -->
+  <div class="kpis">
+    <div class="kpi-card kpi-revenue">
+      <div class="kpi-head">
+        <span class="kpi-title">Ventas de hoy</span>
+        <span class="kpi-icon-wrap"><span class="material-icons">payments</span></span>
+      </div>
+      <div class="kpi-value"><span class="currency">Bs</span> {{ totalToday() | number:'1.0-2' }}</div>
+      <div class="kpi-foot up">
+        <span class="material-icons">trending_up</span> +12% vs ayer
+      </div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-head">
+        <span class="kpi-title">Ventas realizadas</span>
+        <span class="kpi-icon-wrap"><span class="material-icons">receipt_long</span></span>
+      </div>
+      <div class="kpi-value">{{ countToday() }}</div>
+      <div class="kpi-foot">órdenes hoy</div>
+    </div>
+
+    <div class="kpi-card kpi-warning">
+      <div class="kpi-head">
+        <span class="kpi-title">Stock bajo</span>
+        <span class="kpi-icon-wrap warn"><span class="material-icons">warning</span></span>
+      </div>
+      <div class="kpi-value">{{ lowStock().length }}</div>
+      <div class="kpi-foot">productos</div>
+    </div>
+
+    <div class="kpi-card kpi-highlight">
+      <div class="kpi-head">
+        <span class="kpi-title">Plato más vendido</span>
+        <span class="material-icons star">star</span>
+      </div>
+      <div class="kpi-best">
+        <div class="best-thumb">
+          <span class="material-icons">ramen_dining</span>
+        </div>
+        <div class="best-info">
+          <div class="best-name">{{ bestDish().name }}</div>
+          <div class="best-meta">{{ bestDish().qty || 14 }} órdenes hoy</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tables row -->
+  <div class="dashboard-grid">
+    <div class="card recent-sales">
+      <div class="section-header">
+        <h2>Últimas ventas registradas</h2>
+        <a routerLink="/app/reports" class="link">Ver todas</a>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Hora</th>
+              <th>Orden #</th>
+              <th>Items</th>
+              <th>Total</th>
+              <th>Método</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (s of recentSales(); track s.id) {
+              <tr>
+                <td>{{ formatTime(s.date) }}</td>
+                <td><strong>{{ s.code }}</strong></td>
+                <td class="items-cell">{{ itemsLabel(s.items) }}</td>
+                <td><strong>Bs {{ s.total }}</strong></td>
+                <td>
+                  <span class="badge" [class]="methodClass(s.method)">{{ methodLabel(s.method) }}</span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card alerts-card">
+      <div class="section-header alerts-head">
+        <span class="material-icons">inventory_2</span>
+        <h2>Alertas de stock</h2>
+      </div>
+
+      <div class="alerts-list">
+        @for (p of lowStock(); track p.id) {
+          <div class="alert-row">
+            <div class="alert-icon">
+              <span class="material-icons">local_drink</span>
+            </div>
+            <div class="alert-info">
+              <div class="alert-name">{{ p.name }}</div>
+              <div class="alert-cat">{{ p.category }}</div>
+            </div>
+            <div class="alert-right">
+              <span class="badge" [class]="stockStatusClass(p)">{{ stockStatusLabel(p) }}</span>
+              <div class="alert-stock">{{ p.stock }} un</div>
+            </div>
+          </div>
+        } @empty {
+          <div class="empty">No hay alertas de stock</div>
+        }
+      </div>
+
+      <a routerLink="/app/stock" class="alerts-cta">Ir a Inventario</a>
+    </div>
+  </div>
+</div>

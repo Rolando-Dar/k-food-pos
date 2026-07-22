@@ -1,0 +1,100 @@
+<div class="head-section">
+  <div>
+    <h2 class="section-title">Control de Stock</h2>
+    <p class="section-sub">Solo productos consumibles. Los platos no manejan stock de ingredientes.</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="actions-bar">
+    <div class="search-bar">
+      <span class="material-icons">search</span>
+      <input class="form-control" placeholder="Buscar producto..." [ngModel]="search()" (ngModelChange)="search.set($event)" />
+    </div>
+    <select class="form-control filter-select" [ngModel]="statusFilter()" (ngModelChange)="statusFilter.set($event)">
+      <option value="all">Todos los estados</option>
+      <option value="ok">OK</option>
+      <option value="bajo">Bajo stock</option>
+      <option value="agotado">Sin stock</option>
+    </select>
+  </div>
+
+  <div class="stock-grid">
+    @for (p of filtered(); track p.id) {
+      <div class="stock-card">
+        <div class="stock-card-head">
+          <div>
+            <div class="stock-name">{{ p.name }}</div>
+            <div class="stock-cat">{{ p.category }}</div>
+          </div>
+          <span class="badge" [class]="statusInfo(p).cls">{{ statusInfo(p).label }}</span>
+        </div>
+
+        <div class="stock-numbers">
+          <div>
+            <div class="num-label">Stock actual</div>
+            <div class="num-value">{{ p.stock }}</div>
+          </div>
+          <div>
+            <div class="num-label">Mínimo</div>
+            <div class="num-value muted">{{ p.minStock }}</div>
+          </div>
+        </div>
+
+        <div class="last-move">
+          Último movimiento: <strong>{{ p.lastMovement || '—' }}</strong>
+        </div>
+
+        <div class="stock-actions">
+          <button class="btn-secondary" (click)="open(p, 'ingreso')">
+            <span class="material-icons">add</span> Ingreso
+          </button>
+          <button class="btn-ghost" (click)="open(p, 'ajuste')">
+            <span class="material-icons">tune</span> Ajustar
+          </button>
+        </div>
+      </div>
+    } @empty {
+      <div class="empty">Sin resultados</div>
+    }
+  </div>
+</div>
+
+@if (showModal() && target(); as t) {
+  <div class="modal-backdrop" (click)="close()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-head">
+        <h2>Movimiento de stock</h2>
+        <button class="close-btn" (click)="close()"><span class="material-icons">close</span></button>
+      </div>
+      <div class="modal-body">
+        <div class="info-box">
+          <strong>{{ t.name }}</strong> · {{ t.category }}
+          <div class="muted">Stock: <strong>{{ t.stock }}</strong> · Mínimo: <strong>{{ t.minStock }}</strong></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tipo</label>
+          <div class="type-grid">
+            <button class="type-btn" [class.active]="form().type === 'ingreso'" (click)="update('type', 'ingreso')">Ingreso</button>
+            <button class="type-btn" [class.active]="form().type === 'ajuste'" (click)="update('type', 'ajuste')">Ajuste</button>
+            <button class="type-btn" [class.active]="form().type === 'salida'" (click)="update('type', 'salida')">Salida</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Cantidad</label>
+          <input class="form-control" type="number" min="1" [ngModel]="form().quantity" (ngModelChange)="update('quantity', +$event)" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Motivo</label>
+          <select class="form-control" [ngModel]="form().reason" (ngModelChange)="update('reason', $event)">
+            @for (r of reasons; track r) { <option [value]="r">{{ r }}</option> }
+          </select>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn-ghost" (click)="close()">Cancelar</button>
+        <button class="btn-primary-md" (click)="save()">Confirmar</button>
+      </div>
+    </div>
+  </div>
+}

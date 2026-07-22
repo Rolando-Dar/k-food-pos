@@ -1,0 +1,214 @@
+<div class="head-section">
+  <div>
+    <h2 class="section-title">Inventario de Productos</h2>
+    <p class="section-sub">Gestiona el catálogo y niveles de stock de consumibles coreanos.</p>
+  </div>
+  <div class="head-actions">
+    <button class="btn-ghost">
+      <span class="material-icons">add_box</span>
+      Registrar ingreso de stock
+    </button>
+    <button class="btn-primary-md" (click)="openCreate()">
+      <span class="material-icons">add_circle</span>
+      Nuevo producto
+    </button>
+  </div>
+</div>
+
+<!-- KPIs -->
+<div class="stat-cards">
+  <div class="stat-card">
+    <div class="stat-icon"><span class="material-icons">inventory_2</span></div>
+    <div>
+      <div class="stat-label">TOTAL PRODUCTOS</div>
+      <div class="stat-value">{{ totals().total }}</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon warn"><span class="material-icons">warning</span></div>
+    <div>
+      <div class="stat-label">BAJO STOCK</div>
+      <div class="stat-value">{{ totals().bajo }}</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon danger"><span class="material-icons">error</span></div>
+    <div>
+      <div class="stat-label">AGOTADOS</div>
+      <div class="stat-value">{{ totals().agotados }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="card table-card">
+  <div class="table-actions">
+    <div class="search-bar">
+      <span class="material-icons">search</span>
+      <input
+        class="form-control"
+        placeholder="Buscar por nombre o categoría..."
+        [ngModel]="search()"
+        (ngModelChange)="search.set($event)"
+      />
+    </div>
+    <div class="filter-group">
+      <select class="form-control" [ngModel]="category()" (ngModelChange)="category.set($event)">
+        @for (c of categories(); track c) { <option [value]="c">{{ c }}</option> }
+      </select>
+      <select class="form-control" [ngModel]="stockFilter()" (ngModelChange)="stockFilter.set($event)">
+        <option value="all">Todos los estados</option>
+        <option value="ok">OK</option>
+        <option value="bajo">Bajo stock</option>
+        <option value="agotado">Agotados</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>NOMBRE</th>
+          <th>CATEGORÍA</th>
+          <th>PRECIO VENTA</th>
+          <th>STOCK ACTUAL</th>
+          <th>MIN.</th>
+          <th>ESTADO</th>
+          <th>ACCIONES</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (p of filtered(); track p.id) {
+          <tr>
+            <td>
+              <div class="prod-cell">
+                <div class="prod-thumb">{{ emoji(p.category) }}</div>
+                <div>{{ p.name }}</div>
+              </div>
+            </td>
+            <td>{{ p.category }}</td>
+            <td><strong>Bs {{ p.price }}</strong></td>
+            <td>
+              <span [class.text-danger]="data.getStockStatus(p) !== 'ok'">
+                <strong>{{ p.stock }}</strong>
+              </span>
+            </td>
+            <td>{{ p.minStock }}</td>
+            <td>
+              <span class="badge" [class]="statusInfo(p).cls">{{ statusInfo(p).label }}</span>
+            </td>
+            <td>
+              <button class="icon-btn" (click)="openStock(p)" aria-label="Stock">
+                <span class="material-icons">tune</span>
+              </button>
+              <button class="icon-btn" (click)="openEdit(p)" aria-label="Editar">
+                <span class="material-icons">edit</span>
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="7" class="empty-row">Sin resultados</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Product Modal -->
+@if (showModal()) {
+  <div class="modal-backdrop" (click)="closeModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-head">
+        <h2>{{ editing() ? 'Editar producto' : 'Nuevo producto' }}</h2>
+        <button class="close-btn" (click)="closeModal()"><span class="material-icons">close</span></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Nombre</label>
+          <input class="form-control" [ngModel]="form().name" (ngModelChange)="updateField('name', $event)" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Categoría</label>
+            <select class="form-control" [ngModel]="form().category" (ngModelChange)="updateField('category', $event)">
+              @for (c of data.productCategories(); track c) {
+                <option [value]="c">{{ c }}</option>
+              }
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Precio venta (Bs)</label>
+            <input class="form-control" type="number" min="0" [ngModel]="form().price" (ngModelChange)="updateField('price', +$event)" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Stock actual</label>
+            <input class="form-control" type="number" min="0" [ngModel]="form().stock" (ngModelChange)="updateField('stock', +$event)" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Stock mínimo</label>
+            <input class="form-control" type="number" min="0" [ngModel]="form().minStock" (ngModelChange)="updateField('minStock', +$event)" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Costo (opcional)</label>
+            <input class="form-control" type="number" min="0" [ngModel]="form().cost" (ngModelChange)="updateField('cost', +$event)" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Vencimiento (opcional)</label>
+            <input class="form-control" type="date" [ngModel]="form().expiration" (ngModelChange)="updateField('expiration', $event)" />
+          </div>
+        </div>
+        <label class="switch-row">
+          <input type="checkbox" [ngModel]="form().available" (ngModelChange)="updateField('available', $event)" />
+          <span>Disponible</span>
+        </label>
+      </div>
+      <div class="modal-foot">
+        <button class="btn-ghost" (click)="closeModal()">Cancelar</button>
+        <button class="btn-primary-md" (click)="save()">Guardar</button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Stock Modal -->
+@if (showStockModal() && stockTarget(); as t) {
+  <div class="modal-backdrop" (click)="closeStock()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-head">
+        <h2>Ajustar stock - {{ t.name }}</h2>
+        <button class="close-btn" (click)="closeStock()"><span class="material-icons">close</span></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Tipo de movimiento</label>
+          <div class="type-grid">
+            <button class="type-btn" [class.active]="stockForm().type === 'ingreso'" (click)="updateStockField('type', 'ingreso')">Ingreso</button>
+            <button class="type-btn" [class.active]="stockForm().type === 'ajuste'" (click)="updateStockField('type', 'ajuste')">Ajuste</button>
+            <button class="type-btn" [class.active]="stockForm().type === 'salida'" (click)="updateStockField('type', 'salida')">Salida</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Cantidad</label>
+          <input class="form-control" type="number" min="1" [ngModel]="stockForm().quantity" (ngModelChange)="updateStockField('quantity', +$event)" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Motivo</label>
+          <select class="form-control" [ngModel]="stockForm().reason" (ngModelChange)="updateStockField('reason', $event)">
+            @for (r of reasons; track r) { <option [value]="r">{{ r }}</option> }
+          </select>
+        </div>
+        <div class="info-box">
+          Stock actual: <strong>{{ t.stock }}</strong> · Mínimo: <strong>{{ t.minStock }}</strong>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn-ghost" (click)="closeStock()">Cancelar</button>
+        <button class="btn-primary-md" (click)="saveStock()">Confirmar</button>
+      </div>
+    </div>
+  </div>
+}

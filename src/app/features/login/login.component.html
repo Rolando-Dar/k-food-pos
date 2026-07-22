@@ -1,0 +1,65 @@
+<div class="login-bg">
+  <div class="login-overlay"></div>
+
+  <form class="login-card" (ngSubmit)="submit()">
+    <div class="login-head">
+      <div class="logo-wrap">
+        <span class="material-icons logo-icon">restaurant_menu</span>
+      </div>
+      <h1 class="title">K-Food POS</h1>
+      <p class="subtitle">Welcome to the Management Hub</p>
+    </div>
+
+    <div class="login-body">
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <div class="input-wrap">
+          <span class="material-icons input-icon">person</span>
+          <input
+            class="form-control with-icon"
+            type="text"
+            placeholder="Enter your username"
+            [ngModel]="username()"
+            (ngModelChange)="username.set($event)"
+            name="username"
+            autocomplete="username"
+          />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <div class="input-wrap">
+          <span class="material-icons input-icon">lock</span>
+          <input
+            class="form-control with-icon"
+            [type]="showPwd() ? 'text' : 'password'"
+            placeholder="Enter your password"
+            [ngModel]="password()"
+            (ngModelChange)="password.set($event)"
+            name="password"
+            autocomplete="current-password"
+          />
+          <button type="button" class="pwd-toggle" (click)="showPwd.update(v => !v)">
+            <span class="material-icons">{{ showPwd() ? 'visibility_off' : 'visibility' }}</span>
+          </button>
+        </div>
+      </div>
+
+      @if (error()) {
+        <p class="login-error">{{ error() }}</p>
+      }
+
+      <button type="submit" class="login-btn" [disabled]="loading()">
+        @if (loading()) {
+          <span>Cargando...</span>
+        } @else {
+          <span>Ingresar</span>
+          <span class="material-icons">arrow_forward</span>
+        }
+      </button>
+    </div>
+  </form>
+
+  <p class="footer-note">Secure access for authorized staff only.</p>
+</div>

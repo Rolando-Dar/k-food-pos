@@ -1,0 +1,198 @@
+<!-- Filters -->
+<div class="card filter-card">
+  <div class="filter-row">
+    <div class="form-group">
+      <label class="form-label">Desde</label>
+      <input class="form-control" type="date" [ngModel]="from()" (ngModelChange)="from.set($event)" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Hasta</label>
+      <input class="form-control" type="date" [ngModel]="to()" (ngModelChange)="to.set($event)" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Método</label>
+      <select class="form-control" [ngModel]="methodFilter()" (ngModelChange)="methodFilter.set($event)">
+        <option value="all">Todos</option>
+        <option value="efectivo">Efectivo</option>
+        <option value="qr">QR</option>
+        <option value="tarjeta">Tarjeta</option>
+        <option value="transferencia">Transferencia</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Tipo</label>
+      <select class="form-control" [ngModel]="typeFilter()" (ngModelChange)="typeFilter.set($event)">
+        <option value="all">Todos</option>
+        <option value="plato">Platos</option>
+        <option value="producto">Productos</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<!-- Stat row -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-top">
+      <span class="stat-label">Total Sales</span>
+      <span class="stat-icon"><span class="material-icons">payments</span></span>
+    </div>
+    <div class="stat-value primary">Bs {{ stats().total | number:'1.0-0' }}</div>
+    <div class="stat-foot up"><span class="material-icons">trending_up</span> +12% vs anterior</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-top">
+      <span class="stat-label">Tickets</span>
+      <span class="stat-icon yellow"><span class="material-icons">receipt_long</span></span>
+    </div>
+    <div class="stat-value">{{ stats().count }}</div>
+    <div class="stat-foot up"><span class="material-icons">trending_up</span> +5% vs anterior</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-top">
+      <span class="stat-label">Avg Ticket</span>
+      <span class="stat-icon orange"><span class="material-icons">attach_money</span></span>
+    </div>
+    <div class="stat-value">Bs {{ stats().avg | number:'1.2-2' }}</div>
+    <div class="stat-foot down"><span class="material-icons">trending_down</span> -2% vs anterior</div>
+  </div>
+  <div class="stat-card best-sellers">
+    <div class="stat-label-lg">Best Sellers</div>
+    <div class="tabs">
+      <button class="tab" [class.active]="tab() === 'platos'" (click)="tab.set('platos')">Platos</button>
+      <button class="tab" [class.active]="tab() === 'productos'" (click)="tab.set('productos')">Productos</button>
+    </div>
+    <div class="bs-list">
+      @for (item of (tab() === 'platos' ? bestDishes() : bestProducts()); track item.name; let i = $index) {
+        <div class="bs-row">
+          <div class="bs-rank">{{ i + 1 }}</div>
+          <div class="bs-info">
+            <div class="bs-name">{{ item.name }}</div>
+            <div class="bs-meta">{{ item.qty }} unidades</div>
+          </div>
+          <div class="bs-revenue">Bs {{ item.revenue | number:'1.0-0' }}</div>
+        </div>
+      } @empty {
+        <div class="empty-small">Sin datos</div>
+      }
+    </div>
+  </div>
+</div>
+
+<!-- Payment Methods -->
+<div class="card payment-card">
+  <h2 class="card-title">Payment Methods</h2>
+  <div class="pay-rows">
+    <div class="pay-row">
+      <span class="pay-icon"><span class="material-icons">credit_card</span></span>
+      <div class="pay-info">
+        <div class="pay-label-row">
+          <span>Tarjeta</span>
+          <span>{{ methodPct('tarjeta') }}% (Bs {{ stats().byMethod['tarjeta'] | number:'1.0-0' }})</span>
+        </div>
+        <div class="bar"><div class="bar-fill bar-tarjeta" [style.width.%]="methodPct('tarjeta')"></div></div>
+      </div>
+    </div>
+    <div class="pay-row">
+      <span class="pay-icon"><span class="material-icons">payments</span></span>
+      <div class="pay-info">
+        <div class="pay-label-row">
+          <span>Efectivo</span>
+          <span>{{ methodPct('efectivo') }}% (Bs {{ stats().byMethod['efectivo'] | number:'1.0-0' }})</span>
+        </div>
+        <div class="bar"><div class="bar-fill bar-efectivo" [style.width.%]="methodPct('efectivo')"></div></div>
+      </div>
+    </div>
+    <div class="pay-row">
+      <span class="pay-icon"><span class="material-icons">qr_code_2</span></span>
+      <div class="pay-info">
+        <div class="pay-label-row">
+          <span>QR</span>
+          <span>{{ methodPct('qr') }}% (Bs {{ stats().byMethod['qr'] | number:'1.0-0' }})</span>
+        </div>
+        <div class="bar"><div class="bar-fill bar-qr" [style.width.%]="methodPct('qr')"></div></div>
+      </div>
+    </div>
+    <div class="pay-row">
+      <span class="pay-icon"><span class="material-icons">account_balance</span></span>
+      <div class="pay-info">
+        <div class="pay-label-row">
+          <span>Transferencia</span>
+          <span>{{ methodPct('transferencia') }}% (Bs {{ stats().byMethod['transferencia'] | number:'1.0-0' }})</span>
+        </div>
+        <div class="bar"><div class="bar-fill bar-transferencia" [style.width.%]="methodPct('transferencia')"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Sales History -->
+<div class="card history-card">
+  <div class="card-head">
+    <h2 class="card-title">Historial de ventas</h2>
+    <button class="btn-ghost">
+      <span class="material-icons">download</span>
+      Exportar
+    </button>
+  </div>
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Fecha</th>
+          <th>Ticket</th>
+          <th>Tipo</th>
+          <th>Método</th>
+          <th>Total</th>
+          <th>Acción</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (s of filtered(); track s.id) {
+          <tr>
+            <td>{{ formatDateTime(s.date) }}</td>
+            <td><strong>{{ s.code }}</strong></td>
+            <td>{{ s.type === 'local' ? 'Local' : 'Para llevar' }}</td>
+            <td>
+              <span class="badge badge-neutral">{{ methodLabel(s.method) }}</span>
+            </td>
+            <td><strong>Bs {{ s.total | number:'1.2-2' }}</strong></td>
+            <td>
+              <button class="view-btn" (click)="openDetail(s)" aria-label="Ver">
+                <span class="material-icons">visibility</span>
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="6" class="empty-row">Sin ventas en el rango seleccionado</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+@if (showDetail(); as s) {
+  <div class="modal-backdrop" (click)="closeDetail()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-head">
+        <h2>Detalle {{ s.code }}</h2>
+        <button class="close-btn" (click)="closeDetail()"><span class="material-icons">close</span></button>
+      </div>
+      <div class="modal-body">
+        <div class="r-meta">{{ formatDateTime(s.date) }} · {{ s.type === 'local' ? 'Local' : 'Para llevar' }} · {{ methodLabel(s.method) }}</div>
+        <hr/>
+        @for (i of s.items; track i.id) {
+          <div class="r-item">
+            <div>{{ i.quantity }}x {{ i.name }}</div>
+            <div>Bs {{ i.price * i.quantity | number:'1.2-2' }}</div>
+          </div>
+        }
+        <hr/>
+        <div class="r-total"><span>Total</span><strong>Bs {{ s.total | number:'1.2-2' }}</strong></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn-primary-md" (click)="closeDetail()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+}

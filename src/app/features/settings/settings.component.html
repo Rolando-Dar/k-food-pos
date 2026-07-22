@@ -1,0 +1,125 @@
+<div class="page-header">
+  <h1>Configuración</h1>
+  <p>Ajusta los datos básicos del restaurante.</p>
+</div>
+
+<div class="settings-grid">
+  <section class="card">
+    <h3>Datos del negocio</h3>
+    <div class="form-grid">
+      <div class="field">
+        <label>Nombre del negocio</label>
+        <input
+          type="text"
+          [ngModel]="settings().businessName"
+          (ngModelChange)="updateField('businessName', $event)"
+        />
+      </div>
+      <div class="field">
+        <label>Moneda</label>
+        <select
+          [ngModel]="settings().currency"
+          (ngModelChange)="updateField('currency', $event)"
+        >
+          <option value="Bs">Bs (Bolivianos)</option>
+          <option value="USD">USD (Dólares)</option>
+          <option value="PEN">PEN (Soles)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Dueña / Encargada</label>
+        <input
+          type="text"
+          [ngModel]="settings().ownerName"
+          (ngModelChange)="updateField('ownerName', $event)"
+        />
+      </div>
+      <div class="field">
+        <label>Teléfono</label>
+        <input
+          type="text"
+          [ngModel]="settings().phone"
+          (ngModelChange)="updateField('phone', $event)"
+        />
+      </div>
+      <div class="field full">
+        <label>Dirección</label>
+        <input
+          type="text"
+          [ngModel]="settings().address"
+          (ngModelChange)="updateField('address', $event)"
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h3>Métodos de pago activos</h3>
+    <p class="hint">Selecciona los métodos disponibles en la caja.</p>
+    <div class="pay-list">
+      @for (pm of settings().paymentMethods; track pm.name; let i = $index) {
+        <label class="pay-row">
+          <input
+            type="checkbox"
+            [checked]="pm.active"
+            (change)="togglePayment(i)"
+          />
+          <span class="pay-name">{{ pm.name }}</span>
+          <span class="pay-status" [class.on]="pm.active">
+            {{ pm.active ? 'Activo' : 'Inactivo' }}
+          </span>
+        </label>
+      }
+    </div>
+  </section>
+
+  <section class="card full-row">
+    <h3>Categorías</h3>
+    <p class="hint">
+      Categorías visibles en la pantalla de venta y en los catálogos.
+    </p>
+    <div class="add-cat">
+      <input
+        type="text"
+        placeholder="Nueva categoría..."
+        [ngModel]="newCategory()"
+        (ngModelChange)="newCategory.set($event)"
+        (keydown.enter)="addCategory()"
+      />
+      <button class="btn-primary" (click)="addCategory()">
+        <span class="material-symbols-outlined">add</span>
+        Agregar
+      </button>
+    </div>
+    <div class="chips">
+      @for (cat of settings().categories; track cat) {
+        <span class="chip">
+          {{ cat }}
+          <button
+            class="chip-x"
+            (click)="removeCategory(cat)"
+            aria-label="Quitar"
+          >
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </span>
+      }
+      @if (settings().categories.length === 0) {
+        <span class="empty">Sin categorías. Agrega la primera.</span>
+      }
+    </div>
+  </section>
+</div>
+
+<div class="actions-bar">
+  @if (savedFlag()) {
+    <span class="saved-flag">
+      <span class="material-symbols-outlined">check_circle</span>
+      Cambios guardados
+    </span>
+  }
+  <button class="btn-primary big" (click)="save()">
+    <span class="material-symbols-outlined">save</span>
+    Guardar cambios
+  </button>
+</div>

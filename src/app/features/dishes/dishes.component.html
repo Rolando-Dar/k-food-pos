@@ -1,0 +1,102 @@
+<div class="page-actions">
+  <div class="search-bar">
+    <span class="material-icons">search</span>
+    <input
+      class="form-control"
+      placeholder="Search dishes..."
+      [ngModel]="search()"
+      (ngModelChange)="search.set($event)"
+    />
+  </div>
+  <button class="btn-primary-md" (click)="openCreate()">
+    <span class="material-icons">add</span>
+    Nuevo plato
+  </button>
+</div>
+
+<div class="cat-filters">
+  @for (c of categories; track c) {
+    <button class="filter-chip" [class.active]="category() === c" (click)="category.set(c)">{{ c }}</button>
+  }
+</div>
+
+<div class="dishes-grid">
+  @for (d of filtered(); track d.id) {
+    <div class="dish-card">
+      <div class="dish-image">
+        <span class="dish-emoji">{{ emoji(d.category) }}</span>
+      </div>
+      <div class="dish-body">
+        <div class="dish-top">
+          <div>
+            <div class="dish-name">{{ d.name }}</div>
+            <div class="dish-cat">{{ d.category }}</div>
+          </div>
+          <span class="badge" [class.badge-success]="d.available" [class.badge-warning]="!d.available">
+            {{ d.available ? 'Disponible' : 'No Disponible' }}
+          </span>
+        </div>
+        <hr/>
+        <div class="dish-bottom">
+          <div class="dish-price">Bs {{ d.price }}</div>
+          <div class="dish-actions">
+            <button class="icon-btn" (click)="openEdit(d)" aria-label="Editar">
+              <span class="material-icons">edit</span>
+            </button>
+            <button class="icon-btn" (click)="toggle(d)" aria-label="Toggle">
+              <span class="material-icons">{{ d.available ? 'block' : 'check_circle' }}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  } @empty {
+    <div class="empty">No se encontraron platos</div>
+  }
+</div>
+
+@if (showModal()) {
+  <div class="modal-backdrop" (click)="closeModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-head">
+        <h2>{{ editing() ? 'Editar plato' : 'Nuevo plato' }}</h2>
+        <button class="close-btn" (click)="closeModal()">
+          <span class="material-icons">close</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Nombre</label>
+          <input class="form-control" [ngModel]="form().name" (ngModelChange)="updateField('name', $event)" placeholder="Ej: Ramen clásico" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Categoría</label>
+            <select class="form-control" [ngModel]="form().category" (ngModelChange)="updateField('category', $event)">
+              <option>Ramen</option>
+              <option>Pollo coreano</option>
+              <option>Yakisoba</option>
+              <option>Sides</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Precio (Bs)</label>
+            <input class="form-control" type="number" min="0" [ngModel]="form().price" (ngModelChange)="updateField('price', +$event)" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Descripción (opcional)</label>
+          <textarea class="form-control" rows="3" [ngModel]="form().description" (ngModelChange)="updateField('description', $event)"></textarea>
+        </div>
+        <label class="switch-row">
+          <input type="checkbox" [ngModel]="form().available" (ngModelChange)="updateField('available', $event)" />
+          <span>Disponible</span>
+        </label>
+      </div>
+      <div class="modal-foot">
+        <button class="btn-ghost" (click)="closeModal()">Cancelar</button>
+        <button class="btn-primary-md" (click)="save()">Guardar</button>
+      </div>
+    </div>
+  </div>
+}
